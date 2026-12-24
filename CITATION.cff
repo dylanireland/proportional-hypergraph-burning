@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Counterexamples and a sharp bound for proportional hypergraph burning"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  In proportional hypergraph burning with a proportion p, all vertices of an edge catch fire as soon as a share p of
+  them burns. Burgess, Hawkin, Howse, Jones and Pike stated four conjectures about it. This repository has a
+  paper that refutes the first two and determines the largest number of vertices that one may have to set on fire
+  for every p and every number of vertices. The other two were refuted first by Zixuan He in December 2026. The paper
+  has smaller examples, among them two Steiner triple systems with 31 points that contradict the conjecture on
+  automorphisms. Two programs check this. Not peer reviewed. The programs are under the
+  MIT License. The paper and the text are under the Creative Commons Attribution 4.0 International License
+  (CC BY 4.0).
+keywords:
+  - hypergraph burning
+  - lazy burning number
+  - Steiner triple system
+  - block design
+  - automorphism group
+  - counterexample

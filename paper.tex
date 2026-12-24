@@ -1,0 +1,666 @@
+% Counterexamples and a sharp bound for proportional hypergraph burning. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Counterexamples and a sharp bound for proportional hypergraph burning}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.3in}
+\calclayout
+\raggedbottom
+\emergencystretch=1em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+
+\title{Counterexamples and a sharp bound for proportional hypergraph burning}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{05C65, 05C57, 05B07, 05B05}
+\keywords{hypergraph burning, lazy burning number, proportion, Steiner triple system, block design, automorphism group}
+
+\begin{document}
+
+\begin{abstract}
+In proportional hypergraph burning with a proportion $p$, all vertices of an edge $e$ catch fire as soon as at least
+$\lceil p|e|\rceil$ of them burn. The lazy burning number is the least number of vertices that have to be set on fire at
+the start so that everything burns in the end. Burgess, Hawkin, Howse, Jones and Pike conjectured that it is at
+most $\lceil pn\rceil$ for every connected hypergraph with $n$ vertices in which every edge can spread the fire. We
+determine the largest lazy burning number for all $p$ and $n$. The conjectured bound holds for all such hypergraphs if and
+only if $p=1/m$ for an integer $m$, the case that they proved, and the smallest counterexample has five
+vertices. Two more conjectures of the same paper were refuted first by Zixuan He, in December 2026. We give smaller examples:
+a hypergraph with four vertices and two edges for which two proportions have equal lazy burning numbers but different burning
+numbers, and two Steiner triple systems with $31$ points of which the one with more automorphisms has the smaller lazy
+burning number. Here $31$ is the least possible order. With two blocks through any two points, there are examples with $25$
+and $13$ points. A Steiner system with $v$ points and lazy burning number $b$ has at most $v^b$ automorphisms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The process}
+
+A \emph{hypergraph} $H$ consists of a finite nonempty set $V(H)$ of vertices and a finite list of edges, which are sets of
+at least two vertices. (Edges with one vertex would have no effect in what follows.) It is \emph{connected} if for every
+partition of $V(H)$ into two nonempty parts there is an edge that meets both parts.
+
+Let $0<p<1$. Burgess, Hawkin, Howse, Jones and Pike \cite{BHHJP} introduced the following process. A vertex that is on fire
+stays on fire. If at least $\ceil{p|e|}$ vertices of an edge $e$ are on fire, then in the next round all vertices of $e$ are
+on fire. There are two numbers that measure how easily the fire spreads.
+\begin{itemize}
+\item The \emph{lazy burning number} $b_{L,p}(H)$ is the least size of a set $S$ of vertices with the following property. If
+the vertices in $S$ are set on fire at the start, then in the end all vertices are on fire.
+\item The \emph{burning number} $b_p(H)$ belongs to a game with rounds. At the start nothing is on fire. In every round we
+choose a vertex that was not on fire at the end of the round before, and set it on fire. At the same time the fire spreads
+once, from the vertices that were on fire at the end of the round before. Then $b_p(H)$ is the least number of rounds after
+which all vertices can be on fire.
+\end{itemize}
+An edge $e$ with $\ceil{p|e|}=|e|$ never sets fire to a vertex. Such an edge is called \emph{non-flammable}.
+
+For an example let $H$ be the hypergraph on the left of Figure~\ref{fig:small}. It has the vertices $a,b,c,d,e$ and the edges
+$\{a,b,c\}$ and $\{c,d,e\}$. Let $p=2/5$. Then an edge needs $\ceil{6/5}=2$ burning vertices. If we set $a$ and $b$ on fire,
+then $c$ is on fire in the next round. Now the other edge has only one burning vertex, and the fire stops. In the same way
+any two vertices of an edge burn only this edge, and two vertices that have no common edge burn nothing else. So two
+vertices are not enough. Three vertices are enough, for example $a$, $b$ and $d$, and hence $b_{L,p}(H)=3$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[v/.style={circle,fill=black,inner sep=1.5pt}]
+  \draw (1,-0.1) ellipse (1.5 and 0.6);
+  \draw (3,-0.1) ellipse (1.5 and 0.6);
+  \foreach \x/\name in {0/a,1/b,2/c,3/d,4/e} {
+    \node[v] at (\x,0) {};
+    \node at (\x,-0.32) {\small $\name$};
+  }
+  \begin{scope}[shift={(7,0)}]
+    \draw (0.5,-0.1) ellipse (0.95 and 0.5);
+    \draw (1.5,-0.1) ellipse (2.4 and 0.85);
+    \foreach \x/\name in {0/1,1/2,2/3,3/4} {
+      \node[v] at (\x,0) {};
+      \node at (\x,-0.32) {\small $\name$};
+    }
+  \end{scope}
+\end{tikzpicture}
+\caption{The smallest counterexamples to Conjectures 2.23 and 2.24 (left, for $p=2/5$) and to Conjecture 3.13 (right, for
+the proportions $1/4$ and $1/2$).}
+\label{fig:small}
+\end{figure}
+
+\subsection{The four conjectures}
+
+Table~\ref{tab:conjectures} contains the four conjectures of \cite{BHHJP} in our words, with the numbers that they have
+there. The last one is about the original rule of hypergraph burning \cite{BJP}: a vertex catches fire if it lies in an edge
+in which all other vertices are on fire. The lazy burning number for this rule is $b_L(H)$. If all edges have $k$ vertices,
+then this is the rule from above with $p=(k-1)/k$. A \emph{BIBD}$(v,k,\lambda)$ consists of $v$ points and a list of blocks
+with $k$ points each, where $v>k\ge2$, such that any two points lie together in exactly $\lambda$ blocks. The same block can
+occur more than once. We regard the blocks as the edges of a hypergraph.
+
+\begin{table}[ht]
+\centering
+\caption{The conjectures of Burgess, Hawkin, Howse, Jones and Pike and the answers.}
+\label{tab:conjectures}
+\begin{tabular}{@{}lp{3.35in}p{2.3in}@{}}
+\toprule
+No. & conjecture & answer\\
+\midrule
+2.24 & If a connected hypergraph $H$ has no edge that is non-flammable for the proportion $p\in(0,1)$, then
+$b_{L,p}(H)\le\lceil p|V(H)|\rceil$. & False for every $p$ that is not of the form $1/m$ with an integer $m$
+(Corollary~\ref{cor:which}).\\[3pt]
+2.23 & The same for rational $p$. & The same.\\[3pt]
+3.13 & If two proportions $p,q\in(0,1)$ satisfy $b_{L,p}(H)=b_{L,q}(H)$ for a hypergraph $H$, then $b_p(H)=b_q(H)$. & False, see
+\cite{HeA}. Four vertices and two edges are enough (Theorem~\ref{thm:rounds}).\\[3pt]
+5.1 & Let $H$ and $G$ be BIBDs with the same parameters. If $H$ has more automorphisms than $G$, then
+$b_L(H)\ge b_L(G)$. & False, see \cite{HeB}. Two Steiner triple systems with $31$ points are enough
+(Theorem~\ref{thm:designs}).\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The following was known. For $p=1/m$ with an integer $m\ge2$ the bound in the first two conjectures is
+\cite[Theorem 2.22]{BHHJP}. It follows that $b_{L,p}(H)\le\ceil{|V(H)|/m}$ if $p\le1/2$ and $m$ is the largest integer with
+$p\le1/m$ \cite[Corollary 2.25]{BHHJP}. The authors noticed that the step of their induction can fail for other values
+of $p$. One of their examples for this is $p=2/5$ and an edge with three vertices of which two lie in no other edge. Both
+edges on the left of Figure~\ref{fig:small} are of this kind. Conjecture 3.13 is true if all edges have the same size
+\cite[Corollary 3.15]{BHHJP}. Conjecture 5.1 rests on computations for BIBDs with at most $25$ points
+\cite[Table 2]{BHHJP}. A \emph{Steiner triple system} is a BIBD$(v,3,1)$. For these systems $b_L(H)-1$ is the dimension of
+$H$ \cite[Theorem 3.5]{BDJMP}, and much is known about it.
+
+The last two conjectures were refuted first by Zixuan He, in two preprints of 21 December 2026. We found our examples
+independently and learned of the preprints afterwards. For Conjecture 3.13 there are two families of hypergraphs in
+\cite{HeA}. In the first one, any two edges have at most one common vertex and no edge contains another one. For $p=1/3$ and
+$p=1/2$ the lazy burning number is $1$, but the difference of the two burning numbers is not bounded. The second family
+consists of paths with one more edge that contains all vertices. We use it, too, in the proof of Theorem~\ref{thm:rounds}. For
+Conjecture 5.1 there are pairs of BIBD$(v,3,3)$ without repeated blocks in \cite{HeB}. The smallest pair has $49$ points, at
+least $2058$ and exactly $336$ automorphisms, and the lazy burning numbers $2$ and $3$. New in the present paper are the answers
+to the first two conjectures, the example with four vertices, the examples with $\lambda=1$ and $\lambda=2$, and
+Proposition~\ref{prop:true}.
+
+\subsection{Results}
+
+For $1/2\le p<1$ let $r=\ceil{2/(1-p)}-1$. This is the largest integer $r$ with $(1-p)r<2$, and $r\ge3$.
+
+\begin{theorem}\label{thm:bound}
+Let $0<p<1$ and $n\ge2$, and suppose that there is a connected hypergraph with $n$ vertices and without non-flammable edges.
+Then the largest value of $b_{L,p}(H)$ for such hypergraphs $H$ is
+\[
+  \Bigl\lceil\frac nm\Bigr\rceil\ \text{ with } m=\Bigl\lfloor\frac1p\Bigr\rfloor\ \text{ if } p\le\frac12,
+  \qquad\text{and}\qquad
+  n-\Bigl\lceil\frac{n-1}{r-1}\Bigr\rceil\ \text{ if } p\ge\frac12 .
+\]
+Such hypergraphs exist for all $n$ if $p\le1/2$, and exactly for $n\ge1/(1-p)$ if $p>1/2$.
+\end{theorem}
+
+For $p=1/2$ both formulas give $\ceil{n/2}$. For $p\le1/2$ the upper bound is Corollary 2.25 of \cite{BHHJP}, quoted above.
+What is new in this case is that it cannot be improved for any $p$ and $n$. The second formula has a counterpart for the original
+rule. There $|V(H)|-|E(H)|\le b_L(H)$ holds for every hypergraph without repeated edges
+\cite[Corollary 2.2]{BJP}. Among the connected hypergraphs with $n\ge k$ vertices whose edges all have $k$ vertices, the largest value of
+$b_L$ is $n-\ceil{(n-1)/(k-1)}$, as shown in public notes of December 2026 \cite[Section 2]{FZ}.
+
+\begin{corollary}\label{cor:which}
+The inequality $b_{L,p}(H)\le\ceil{p|V(H)|}$ holds for all connected hypergraphs $H$ without non-flammable edges if and only if
+$p=1/m$ for an integer $m\ge2$. The smallest counterexamples have five vertices, and with five vertices they exist exactly for
+$1/3<p\le2/5$.
+\end{corollary}
+
+Table~\ref{tab:values} shows what the theorem says for some values of $p$. In \cite[Section 5]{BHHJP} it is asked whether the
+assumption about non-flammable edges is needed. For $p>1/2$ it is needed for any bound that is better than $n$. If all edges
+have two vertices, then they are non-flammable for $p>1/2$, and $b_{L,p}(H)=|V(H)|$.
+
+\begin{table}[ht]
+\centering
+\caption{The largest lazy burning number for some values of $p$, the smallest number $n$ of vertices of a counterexample to Conjecture
+2.24, and the two sides of the conjecture for this $n$.}
+\label{tab:values}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$p$ & $3/10$ & $2/5$ & $4/7$ & $3/5$ & $2/3$ & $3/4$ & $4/5$\\
+\midrule
+largest $b_{L,p}(H)$ & $\ceil{\frac n3}$ & $\ceil{\frac n2}$ & $n-\ceil{\frac{n-1}3}$ & $n-\ceil{\frac{n-1}3}$ &
+$n-\ceil{\frac{n-1}4}$ & $n-\ceil{\frac{n-1}6}$ & $n-\ceil{\frac{n-1}8}$\\[4pt]
+smallest $n$ & $10$ & $5$ & $7$ & $10$ & $9$ & $12$ & $15$\\
+largest $b_{L,p}(H)$ for this $n$ & $4$ & $3$ & $5$ & $7$ & $7$ & $10$ & $13$\\
+$\ceil{pn}$ for this $n$ & $3$ & $2$ & $4$ & $6$ & $6$ & $9$ & $12$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}\label{thm:rounds}
+Let $H$ be the hypergraph with the vertices $1,2,3,4$ and the edges $\{1,2\}$ and $\{1,2,3,4\}$. Then
+$b_{L,1/4}(H)=b_{L,1/2}(H)=1$, but $b_{1/4}(H)=2$ and $b_{1/2}(H)=3$. No hypergraph with fewer vertices is a counterexample to
+Conjecture 3.13. For every number $N$ there are a hypergraph $H$ and proportions $p<q$ with $b_{L,p}(H)=b_{L,q}(H)=1$ and
+$b_q(H)-b_p(H)>N$.
+\end{theorem}
+
+That Conjecture 3.13 is false, and the last statement of the theorem, were proved first by Zixuan He \cite{HeA}. The next theorem
+is our answer to Conjecture 5.1, which was refuted first in \cite{HeB}.
+
+\begin{theorem}\label{thm:designs}
+There are two Steiner triple systems $H$ and $G$ with $31$ points such that $H$ has at least $465$ automorphisms and
+$b_L(H)=3$, while $G$ has at most $256$ automorphisms and $b_L(G)\ge4$. For Steiner triple systems with fewer than $31$ points
+Conjecture 5.1 is true.
+\end{theorem}
+
+Section~\ref{sec:lambda} contains smaller examples with $\lambda=2$. On the other hand, a large automorphism group does force
+a large lazy burning number if $\lambda=1$, in the sense of Proposition~\ref{prop:true}. This may be the reason for the
+correlation that was observed in \cite{BHHJP}.
+
+\section{The largest lazy burning number}
+
+In this section $p$ is fixed. For an integer $s\ge2$ let
+\[
+  g(s)=s-\ceil{ps}=\floor{(1-p)s}.
+\]
+An edge with $s$ vertices is non-flammable if and only if $g(s)=0$. An edge spreads the fire at most once, and then at least
+$\ceil{ps}$ of its vertices are burning already. So it sets fire to at most $g(s)$ vertices. If all vertices of $H$ burn in
+the end after a set $S$ was set on fire, then every vertex outside $S$ was set on fire by an edge, and we get
+\begin{equation}\label{eq:lower}
+  b_{L,p}(H)\ge|V(H)|-\sum_e g(|e|),
+\end{equation}
+where the sum runs over all edges of $H$.
+
+\begin{lemma}\label{lem:greedy}
+Let $0<\mu\le1$ be a number such that $g(s)\ge\mu(s-1)$ for all integers $s\ge2$ with $g(s)\ge1$. Then
+$b_{L,p}(H)\le n-\mu(n-1)$ for every connected hypergraph $H$ with $n$ vertices and without non-flammable edges.
+\end{lemma}
+
+\begin{proof}
+For $n=1$ there is nothing to show. Let $n\ge2$. We choose edges $e_1,\dots,e_k$ as follows. Let $e_1$ be any edge. If the
+union $U_i=e_1\cup\dots\cup e_i$ is not yet $V(H)$, then there is an edge $e_{i+1}$ that contains vertices of $U_i$ and other
+vertices, because $H$ is connected. We stop when $U_k=V(H)$. Let $s_i=|e_i|$, and for $i\ge2$ let $n_i$ be the number of
+vertices of $e_i$ outside $U_{i-1}$. Then $1\le n_i\le s_i-1$ and $s_1+n_2+\dots+n_k=n$.
+
+Let $S$ consist of all but $g(s_1)$ vertices of $e_1$ and, for every $i\ge2$, of all but $\min(n_i,g(s_i))$ of the $n_i$ new
+vertices of $e_i$. If $S$ is set on fire, then all vertices of $e_1$ burn, then all vertices of $e_2$, and so on: when
+$U_{i-1}$ burns, at most $g(s_i)$ vertices of $e_i$ do not burn, so at least $\ceil{ps_i}$ of them burn. Hence
+\[
+  b_{L,p}(H)\le|S|=n-g(s_1)-\sum_{i=2}^k\min(n_i,g(s_i)).
+\]
+By assumption $g(s_1)\ge\mu(s_1-1)$, and for $i\ge2$ we have $g(s_i)\ge\mu(s_i-1)\ge\mu n_i$ and $n_i\ge\mu n_i$. So the right
+side is at most $n-\mu(s_1-1+n_2+\dots+n_k)=n-\mu(n-1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:mu}
+\textup{(a)} If $p\le1/2$ and $m=\floor{1/p}$, then $g(s)\ge(1-\frac1m)(s-1)$ for all $s\ge2$.
+
+\textup{(b)} If $p\ge1/2$ and $r=\ceil{2/(1-p)}-1$, then $g(s)\ge\frac{s-1}{r-1}$ for all $s\ge2$ with $g(s)\ge1$.
+\end{lemma}
+
+\begin{proof}
+(a) Since $p\le1/m$, we have $\ceil{ps}\le\ceil{s/m}\le(s+m-1)/m$. So $g(s)\ge s-1-(s-1)/m$.
+
+(b) From $2/(1-p)\ge4$ we get $r\ge3$, and by definition $2/(1-p)\le r+1$. Let $j=g(s)\ge1$. Then $(1-p)s<j+1$, and hence
+\[
+  s<\frac{j+1}{1-p}\le\frac{(j+1)(r+1)}2=j(r-1)+2-\frac{(j-1)(r-3)}2\le j(r-1)+2 .
+\]
+So the integer $s-1$ is at most $j(r-1)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bound}]
+The two lemmas give the upper bounds, because lazy burning numbers are integers. For $p\le1/2$ we get
+$b_{L,p}(H)\le1+\floor{(n-1)/m}=\ceil{n/m}$, and for $p\ge1/2$ we get $b_{L,p}(H)\le n-\ceil{(n-1)/(r-1)}$. It remains to find
+hypergraphs with these numbers.
+
+Let $p\le1/2$. Then $m\ge2$, edges with two vertices are flammable, and so such hypergraphs exist for all $n$. We have
+$1<p(m+1)\le1+1/m<2$, hence $g(m+1)=m-1\ge1$. Let $k=\floor{(n-1)/m}$. Let $H_0$ have the vertices $1,\dots,km+1$ and the $k$
+edges
+\[
+  \{(i-1)m+1,\ (i-1)m+2,\ \dots,\ im+1\}\qquad(1\le i\le k),
+\]
+so that consecutive edges have one common vertex. By \eqref{eq:lower}, $b_{L,p}(H_0)\ge km+1-k(m-1)=k+1$. (For $k=0$ this is a
+single vertex.) We obtain $H$ by joining each of the other $n-1-km$ vertices to the vertex $1$ with an edge of size $2$. Let $S$
+be a set that burns $H$. In $S$ we replace every vertex outside $H_0$ by the vertex $1$. The new set $S'$ is not larger than $S$
+and still burns everything. The vertices outside $H_0$ now catch fire only from the vertex $1$, so they do not help to burn
+$H_0$. Therefore $S'$ burns $H_0$, and $|S|\ge|S'|\ge k+1=\ceil{n/m}$.
+
+Let $p\ge1/2$. An edge with $s$ vertices is flammable if and only if $s\ge1/(1-p)$. So for $n<1/(1-p)$ there is no hypergraph
+as in the theorem, and for $n\ge1/(1-p)$ the hypergraph with the single edge $V(H)$ is one. The definition of $r$ gives
+$1\le(1-p)r<2$ and thus $g(r)=1$. If $1/(1-p)\le n\le r$, then $g(n)=1$, and the hypergraph with one edge has
+$b_{L,p}(H)\ge n-1$ by \eqref{eq:lower}, as claimed. Let $n>r$, and let $k=\ceil{(n-1)/(r-1)}$. We take the vertices
+$1,\dots,n$ and the $k$ edges
+\[
+  \{(i-1)(r-1)+1,\ \dots,\ (i-1)(r-1)+r\}\quad(1\le i\le k-1)\qquad\text{and}\qquad\{n-r+1,\dots,n\}.
+\]
+The first $k-1$ edges cover the vertices up to $(k-1)(r-1)+1$. Since $(k-1)(r-1)<n-1\le k(r-1)$, the last edge meets them and
+contains the other vertices. So $H$ is connected, and $b_{L,p}(H)\ge n-k$ by \eqref{eq:lower}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:which}]
+If $p=1/m$, then the largest value in Theorem~\ref{thm:bound} is $\ceil{n/m}=\ceil{pn}$. If $p<1/2$ is not of this form and
+$m=\floor{1/p}$, then $p<1/m$, and $\ceil{n/m}-\ceil{pn}>n(\frac1m-p)-1$ is positive for large $n$. Now let $p>1/2$. Then
+$r-1\ge\frac2{1-p}-2=\frac{2p}{1-p}$. So the largest value is more than
+\[
+  n-1-\frac{(1-p)(n-1)}{2p}=(n-1)\,\frac{3p-1}{2p},\qquad\text{and}\qquad
+  \frac{3p-1}{2p}-p=\frac{(2p-1)(1-p)}{2p}>0 .
+\]
+Hence it is larger than $pn+1$ for large $n$.
+
+Now we look at small $n$. Let $p\le1/2$ and $m=\floor{1/p}$. If $n\le m$, then the largest value is $1$. If $m<n\le2m$, then it
+is $2$, and $\ceil{pn}\ge2$ because $p(m+1)>1$. So a counterexample has $n>2m$ vertices. This means $n\ge5$, and $n=5$ only if
+$m=2$, that is $1/3<p\le1/2$. In this case the largest value for $n=5$ is $3$, and $\ceil{5p}=2$ exactly for $p\le2/5$. Let
+$p>1/2$. Then $r\ge4$. If $n\le r$, then the largest value is $n-1$, and $\ceil{pn}\ge n-1$ because $(1-p)n<2$. If $n=5$ and
+$r=4$, then the largest value is $3$, and $\ceil{5p}\ge3$. So there is no counterexample with $p>1/2$ and $n\le5$.
+\end{proof}
+
+\section{Equal lazy burning numbers and different burning numbers}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rounds}]
+Let $H$ have the edges $\{1,2\}$ and $\{1,2,3,4\}$. For $p=1/4$ one burning vertex is enough in both edges. For $p=1/2$ the
+edge $\{1,2\}$ needs one burning vertex and the edge $\{1,2,3,4\}$ needs two. In both cases everything burns in the end if the
+vertex $1$ is set on fire, so both lazy burning numbers are $1$. After one round only one vertex burns. For $p=1/4$ we choose
+the vertex $1$, and after the second round all vertices burn. Hence $b_{1/4}(H)=2$. For $p=1/2$ the fire can spread in the
+second round only through the edge $\{1,2\}$, to one vertex, and one more vertex is chosen. So at most three vertices burn after
+two rounds, and $b_{1/2}(H)\ge3$. If we choose $1$ and then $3$, then all vertices burn after three rounds.
+
+Now let $H$ have at most three vertices. If all edges have the same size, then the assertion of Conjecture 3.13 is true by
+\cite[Corollary 3.15]{BHHJP}, and it is trivial if there is no edge. Otherwise $H$ has three vertices, the edge $V(H)$, and at
+least one edge of size $2$. For $p\le1/2$ the edges of size $2$ need one burning vertex, and $V(H)$ needs at most two. So
+$b_{L,p}(H)=1$, and $b_p(H)=2$: we choose a vertex of an edge of size $2$ and then the vertex outside this edge. For
+$1/2<p\le2/3$ we have $b_{L,p}(H)=2$, and for $p>2/3$ we have $b_{L,p}(H)=3$. In each of these two cases $b_p(H)$ does not depend
+on $p$. So equal lazy burning numbers give equal burning numbers.
+
+For the last statement let $n\ge3$, and let $H_n$ have the vertices $1,\dots,n$, the edges $\{1,2\},\{2,3\},\dots,\{n-1,n\}$, and
+the edge $\{1,\dots,n\}$. For $p=1/n$ every edge needs only one burning vertex, so $b_{L,p}(H_n)=1$ and $b_p(H_n)=2$. For $q=1/2$
+the edges of size $2$ still need only one, and again $b_{L,q}(H_n)=1$. We show that $b_q(H_n)\ge\sqrt{n/2}$. The vertex that is
+chosen in round $i$ can spread the fire along the edges of size $2$ to at most $2(j-i)$ other vertices until the end of round
+$j$. So with these edges alone at most $1+3+\dots+(2j-1)=j^2$ vertices burn after $j$ rounds. The large edge needs at least $n/2$
+burning vertices. If all vertices burn after $j$ rounds, then either $j^2\ge n$, or the large edge spreads the fire for the first
+time in some round $i\le j$. In the second case at least $n/2$ vertices burn after $i-1$ rounds because of the small edges alone, so
+$(i-1)^2\ge n/2$. In both cases $2j^2\ge n$.
+\end{proof}
+
+The hypergraphs $H_n$ are those of \cite[Proposition 2]{HeA}. There the burning number is determined exactly:
+$b_p(H_n)=\min\{\ceil{\sqrt n},\,1+\ceil{\sqrt{\ceil{pn}}}\}$ for all $n\ge3$ and $0<p\le1/2$.
+
+\section{Automorphisms and lazy burning numbers of designs}
+
+In this section the original rule holds: a point catches fire if all other points of a block that contains it are on fire. An
+\emph{automorphism} of a design without repeated blocks is a permutation of the points that maps blocks to blocks. A \emph{subsystem} of
+a Steiner triple system is a
+set $T$ of points that contains with any two of its points also the third point of their block. The points that burn in the end
+after a set $S$ was set on fire form the smallest subsystem that contains $S$. We say that $S$ \emph{generates} this subsystem.
+So $b_L$ is the least number of points that generate the whole system. A subsystem $T$ that is not the whole system has at most
+$(v-1)/2$ points: if $x$ is a point outside $T$, then the $|T|$ blocks through $x$ and a point of $T$ are different, and the third
+point of each of them lies outside $T$.
+
+\subsection{The system \texorpdfstring{$H$}{H}}
+
+The points are the integers modulo $31$. Let
+\[
+  Q=\{1,2,4,5,7,8,9,10,14,16,18,19,20,25,28\}
+\]
+be the set of the nonzero squares. Since $-1$ is not a square modulo $31$, exactly one of the numbers $y-x$ and $x-y$ lies in $Q$
+for any two different points $x,y$. The blocks of $H$ are the sets
+\[
+  \{x,\ y,\ x+6(y-x)\}\qquad\text{with } y-x\in Q .
+\]
+Modulo $31$ we have $6^2=5$ and $6^3=-1$. For $z=x+6(y-x)$ we have $z-y=5(y-x)=6^2(y-x)$ and $x-z=-6(y-x)=6^4(y-x)$. These are elements of $Q$, and
+$y+6(z-y)=y+6^3(y-x)=x$ and $z+6(x-z)=x+(6-6^2)(y-x)=y$. So we get the same block from the ordered pairs $(x,y)$, $(y,z)$ and
+$(z,x)$, and from no other pair. Therefore any two points lie in exactly one block, and $H$ is a Steiner triple system. The
+$31\cdot15=465$ maps $x\mapsto\alpha x+\beta$ with $\alpha\in Q$ are automorphisms.
+
+Two points generate only their block, so $b_L(H)\ge3$. The points $0,1,2$ generate the whole system. To see this, look at the
+blocks
+\begin{gather*}
+  \{0,1,6\},\ \{1,2,7\},\ \{0,2,12\},\ \{0,7,11\},\ \{1,12,8\},\ \{2,6,26\},\ \{0,8,17\},\\
+  \{0,26,25\},\ \{2,8,3\},\ \{1,11,30\},\ \{6,8,18\},\ \{0,3,16\},\ \{0,30,5\}
+\end{gather*}
+in this order. The first two points of each block belong to $0,1,2$ or are the last points of earlier blocks. So the three points
+generate at least $3+13=16$ points, which is more than $(31-1)/2$. Thus $b_L(H)=3$.
+
+\subsection{The system \texorpdfstring{$G$}{G}}
+
+The points are the $31$ nonzero vectors of $\FF_2^5$. Let $L=\{0,a,b,c\}$ be a subspace with four elements, so $c=a+b$. The other
+vectors form seven cosets of $L$ with four elements each. We number them by the nonzero vectors of $\FF_2^5/L\cong\FF_2^3$, written
+as binary numbers. So the cosets are $C_1,\dots,C_7$, and $C_i+C_j=C_k$ if and only if $\{i,j,k\}$ is one of the seven lines
+\[
+  \{1,2,3\},\ \{1,4,5\},\ \{1,6,7\},\ \{2,4,6\},\ \{2,5,7\},\ \{3,4,7\},\ \{3,5,6\}
+\]
+in Figure~\ref{fig:fano}. For every $i$ we choose a permutation $\sigma_i$ of $\{a,b,c\}$:
+\[
+  \sigma_1=(a\,b),\qquad\sigma_2=(b\,c),\qquad\sigma_3=(a\,b\,c),\qquad\sigma_4=\sigma_5=\sigma_6=\sigma_7=\id .
+\]
+The blocks of $G$ are
+\begin{enumerate}
+\item[(1)] the set $\{a,b,c\}$,
+\item[(2)] the sets $\{u,\ x,\ x+\sigma_i(u)\}$ with $u\in\{a,b,c\}$, $x\in C_i$, $1\le i\le7$,
+\item[(3)] the sets $\{x,\ y,\ x+y\}$ with $x\in C_i$, $y\in C_j$, $i\ne j$.
+\end{enumerate}
+If all $\sigma_i$ were the identity, this would be the projective system $\mathrm{PG}(4,2)$ with the blocks $\{x,y,x+y\}$. In any case
+two different points lie in exactly one block. For two of the points $a,b,c$ it is the block (1). For $u\in\{a,b,c\}$ and $x\in C_i$ it
+is the block $\{u,x,x+\sigma_i(u)\}$. For two points $x,x'$ of $C_i$ it is the block of the kind (2) with $\sigma_i(u)=x+x'$. For two
+points in different cosets it is a block of the kind (3). So $G$ is a Steiner triple system.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.05,v/.style={circle,fill=black,inner sep=1.7pt}]
+  \coordinate (p1) at (-2,0);
+  \coordinate (p2) at (2,0);
+  \coordinate (p3) at (0,0);
+  \coordinate (p4) at (0,3.464);
+  \coordinate (p5) at (-1,1.732);
+  \coordinate (p6) at (1,1.732);
+  \coordinate (p7) at (0,1.155);
+  \draw (p1)--(p2)--(p4)--cycle;
+  \draw (p1)--(p6);
+  \draw (p2)--(p5);
+  \draw (p4)--(p3);
+  \draw (p7) circle (1.155);
+  \foreach \i in {1,...,7} {\node[v] at (p\i) {};}
+  \node[left] at (p1) {$C_1$, $(a\,b)$};
+  \node[right] at (p2) {$C_2$, $(b\,c)$};
+  \node[below] at (p3) {$C_3$, $(a\,b\,c)$};
+  \node[above] at (p4) {$C_4$, $\id$};
+  \node[left] at (-1.1,1.85) {$C_5$, $\id$};
+  \node[right] at (1.1,1.85) {$C_6$, $\id$};
+  \node[right] at (0.12,1.42) {$C_7$, $\id$};
+\end{tikzpicture}
+\caption{The seven cosets of $L$ with the permutations $\sigma_i$. The line at the bottom is $\{C_1,C_2,C_3\}$, and the circle is
+$\{C_3,C_5,C_6\}$.}
+\label{fig:fano}
+\end{figure}
+
+\emph{Step 1: any three points $x,y,z$ lie in a subsystem that is not the whole system, and so $b_L(G)\ge4$.} Let $U$ be the
+subspace that is spanned by $a,b,x,y,z$. If $U\ne\FF_2^5$, then $U\setminus\{0\}$ is a subsystem. For $U$ is a union of $L$ and some of
+the cosets, it is closed under addition, and so it contains with two points of a block also the third. If $U=\FF_2^5$, then $x,y,z$
+span a subspace $E$ with eight elements and $E\cap L=\{0\}$. Two different elements of $E$ lie in different cosets of $L$. So the
+blocks through two points of $E$ are of the kind (3), and $E\setminus\{0\}$ is a subsystem with seven points.
+
+\emph{Step 2: every automorphism of $G$ maps $\{a,b,c\}$ to itself.} We show that $\{a,b,c\}$ is the only block $B$ with the property that
+$B$ and any point $z$ outside $B$ together generate a subsystem with exactly seven points. It has this property: with a point of $C_i$
+it generates $\{a,b,c\}\cup C_i$.
+
+Let $B=\{u,x,x+\sigma_i(u)\}$ be a block of the kind (2). None of the points $a,b,c$ has the same image under all seven permutations,
+because $\sigma_4=\id$, $\sigma_1$ moves $a$ and $b$, and $\sigma_2$ moves $c$. So there is a $j$ with $\sigma_j(u)\ne\sigma_i(u)$, and
+then $j\neq i$. We take a point $y\in C_j$ and add it to $B$.
+
+Let $B=\{x,y,x+y\}$ be a block of the kind (3), with $x\in C_i$, $y\in C_j$, $x+y\in C_k$. The permutations $\sigma_i,\sigma_j,\sigma_k$
+are not all equal, because $\{i,j,k\}$ is a line, and every line is either $\{1,2,3\}$ or contains exactly one of the numbers $1,2,3$.
+After renaming the three points we have $\sigma_i(u)\ne\sigma_j(u)$ for some $u\in\{a,b,c\}$. We add the point $u$ to $B$.
+
+In both cases the generated subsystem contains the points
+\[
+  u,\quad x,\quad x+\sigma_i(u),\quad y,\quad y+\sigma_j(u),\quad x+y,\quad x+y+\sigma_i(u),\quad x+y+\sigma_j(u).
+\]
+For the last two look at the block through $x+\sigma_i(u)$ and $y$ and at the block through $x$ and $y+\sigma_j(u)$. These are eight
+different points: one in $L$, two in $C_i$, two in $C_j$, and three in the coset that contains $x+y$. So $B$ does not have the property.
+
+\emph{Step 3: $G$ has at most $256$ automorphisms.} Let $\varphi$ be an automorphism, and let $\alpha$ be the permutation of
+$\{a,b,c\}$ that it induces by Step 2. The sets $\{a,b,c\}\cup C_i$ are the subsystems that are generated by $\{a,b,c\}$ and one more
+point. So $\varphi$ permutes them, say $\varphi(C_i)=C_{\beta(i)}$. The blocks of the kind (3) are those without a point of
+$\{a,b,c\}$, so $\varphi$ maps them to each other. This means
+\begin{equation}\label{eq:sum}
+  \varphi(x+y)=\varphi(x)+\varphi(y)\qquad\text{if $x$ and $y$ lie in different cosets $C_i$ and $C_j$.}
+\end{equation}
+Let $x\in C_i$. The block $\{u,x,x+\sigma_i(u)\}$ is mapped to the block through $\alpha(u)$ and $\varphi(x)\in C_{\beta(i)}$, so
+$\varphi(x+\sigma_i(u))=\varphi(x)+\sigma_{\beta(i)}(\alpha(u))$. With $v=\sigma_i(u)$ this says
+\begin{equation}\label{eq:lambda}
+  \varphi(x+v)=\varphi(x)+\lambda_i(v)\quad\text{for } v\in\{a,b,c\},\qquad\text{where }\lambda_i=\sigma_{\beta(i)}\,\alpha\,\sigma_i^{-1}.
+\end{equation}
+Let $x\in C_i$ and $y\in C_j$ with $i\ne j$, and let $x+y\in C_k$. By \eqref{eq:lambda} and \eqref{eq:sum} the point
+$\varphi(x+y+v)$ is equal to $\varphi(x+y)+\lambda_k(v)$ and also to $\varphi(x+v)+\varphi(y)=\varphi(x+y)+\lambda_i(v)$. Hence
+$\lambda_i=\lambda_k$. For given $i\ne k$ there is such a $j$. So $\lambda_1,\dots,\lambda_7$ are the same permutation $\lambda$, and
+\[
+  \sigma_{\beta(i)}=\lambda\,\sigma_i\,\alpha^{-1}\qquad(1\le i\le7).
+\]
+For $i=4,5,6,7$ the right side is $\lambda\alpha^{-1}$. So $\lambda\alpha^{-1}$ occurs at least four times among
+$\sigma_1,\dots,\sigma_7$, and this is true only for the identity. Therefore $\lambda=\alpha$, and conjugation with $\alpha$ maps the set
+$\{(a\,b),(b\,c),(a\,b\,c)\}$ to itself. In particular, $\alpha$ commutes with $(a\,b\,c)$, so it is a power of $(a\,b\,c)$. A power
+different from the identity permutes $(a\,b),(b\,c),(a\,c)$ cyclically under conjugation and does not map $\{(a\,b),(b\,c)\}$ to itself.
+So $\alpha=\lambda=\id$, and $\beta(i)=i$ for $i=1,2,3$.
+
+We choose points $x_1\in C_1$, $x_2\in C_2$ and $x_4\in C_4$. Now \eqref{eq:lambda} says that $\varphi(x+v)=\varphi(x)+v$, and together with
+\eqref{eq:sum} it follows that $\varphi$ is determined by $\varphi(x_1)$, $\varphi(x_2)$ and $\varphi(x_4)$. There are at most four
+possibilities for $\varphi(x_1)\in C_1$, four for $\varphi(x_2)\in C_2$, and $16$ for $\varphi(x_4)\in C_4\cup\dots\cup C_7$. This gives at most
+$4\cdot4\cdot16=256$ automorphisms. This proves the first part of Theorem~\ref{thm:designs}.
+
+All $256$ choices are possible, since the corresponding linear maps are automorphisms. So $256$ is the exact number.
+
+\subsection{What is true, and systems with fewer points}
+
+\begin{proposition}\label{prop:true}
+Let $H$ be a BIBD$(v,k,1)$ with $k\ge3$, that is, a Steiner system $S(2,k,v)$, and let $b=b_L(H)$. Then $H$ has at most
+$v(v-1)\cdots(v-b+1)$ automorphisms. If $H$ is a Steiner triple system, then it has at most
+\[
+  \prod_{i=0}^{b-1}(v+1-2^i)
+\]
+automorphisms. For the projective systems $\mathrm{PG}(b-1,2)$ this is the exact number.
+\end{proposition}
+
+\begin{proof}
+Let $x_1,\dots,x_b$ be points that burn everything. Suppose that an automorphism $\varphi$ fixes these points. If $\varphi$ fixes all points of a
+block but one, then it fixes at least two points of the block. So it maps the block to itself, because $\lambda=1$, and fixes the last
+point too. Since the fire reaches all points, $\varphi$ is the identity. Hence an automorphism is determined by the images of
+$x_1,\dots,x_b$. These are $b$ different points.
+
+Let $H$ be a Steiner triple system, and let $T_i$ be the subsystem that is generated by $x_1,\dots,x_i$. The point $x_{i+1}$ does not
+lie in $T_i$, because otherwise we could leave it out. So $T_i$ is a proper subsystem of $T_{i+1}$, which gives
+$|T_{i+1}|\ge2|T_i|+1$ and thus $|T_i|\ge2^i-1$. The image of $x_{i+1}$ lies outside the image of $T_i$. If the images of
+$x_1,\dots,x_i$ are given, there are at most $v-(2^i-1)$ possibilities for it. The points of $\mathrm{PG}(b-1,2)$ are the nonzero
+vectors of $\FF_2^b$, and the automorphisms are the $\prod_{i=0}^{b-1}(2^b-2^i)$ invertible linear maps.
+\end{proof}
+
+So a BIBD$(v,k,1)$ with $A$ automorphisms has $b_L\ge\log A/\log v$: a large automorphism group forces a large lazy burning number, but a
+small group says nothing.
+
+\begin{proof}[End of the proof of Theorem~\ref{thm:designs}]
+Let $H$ and $G$ be Steiner triple systems with $v<31$ points such that $b_L(H)<b_L(G)$. By a theorem of Doyen \cite{Doyen} and Teirlinck
+\cite{Teirlinck}, see \cite[Theorem 3.11]{BDJMP}, the only systems with at most $27$ points and a lazy burning number greater than $3$ are
+$\mathrm{PG}(3,2)$ with $15$ points and $\mathrm{AG}(3,3)$ with $27$ points. There are no Steiner triple systems with $28$, $29$ or $30$
+points. So $G$ is one of these two systems, and $b_L(H)=3$. By Proposition~\ref{prop:true}, $H$ has at most $v(v-1)(v-3)$ automorphisms,
+which is $2520$ for $v=15$ and $16848$ for $v=27$. But $\mathrm{PG}(3,2)$ has $20160$ automorphisms and $\mathrm{AG}(3,3)$ has $303264$.
+So $H$ does not have more automorphisms than $G$.
+\end{proof}
+
+\subsection{Smaller examples with \texorpdfstring{$\lambda=2$}{lambda = 2}}\label{sec:lambda}
+
+Let $q$ be $13$ or $25$, and let $w$ be an element of the field $\FF_q$ with $w^2=w-1$. For $q=13$ we can take $w=4$. For $q=25$ such an
+element exists, because these are the elements of order $6$, and it does not lie in $\FF_5$. The points of the design $H_q$ are the elements of
+$\FF_q$, and its blocks are the sets $\{x,y,x+w(y-x)\}$ with $x\ne y$.
+
+\begin{lemma}\label{lem:Hq}
+$H_q$ is a BIBD$(q,3,2)$ without repeated blocks, and $b_L(H_q)=2$. $H_{13}$ has at least $156$ automorphisms and $H_{25}$ has at least
+$1200$.
+\end{lemma}
+
+\begin{proof}
+Let $z=x+w(y-x)$. Since $w^3=-1$ and $w-w^2=1$, we get $z-y=w^2(y-x)$, $y+w(z-y)=x$ and $z+w(x-z)=y$. So the block $\{x,y,z\}$ comes from
+the ordered pairs $(x,y)$, $(y,z)$, $(z,x)$ and from no others. The points $x$ and $y$ lie in the blocks with the third points
+$x+w(y-x)$ and $y+w(x-y)=x+(1-w)(y-x)$. These are different, because $2w=1$ would give $w^2-w+1=3/4\ne0$.
+
+The $q(q-1)$ maps $x\mapsto\alpha x+\beta$ with $\alpha\ne0$ are automorphisms. For $q=25$ the map $x\mapsto x^5$ is one as well: $w^5$ is
+the other root $1-w$ of $t^2-t+1$, and so the block of the pair $(x,y)$ is mapped to the block of the pair $(y^5,x^5)$.
+
+Let $C$ be the set that burns in the end if $0$ and $1$ are set on fire. If $x,y\in C$, then $(1-w)x+wy\in C$. For $x=0$ and for $y=0$ we see
+that multiplication by $w$ and by $1-w$ maps $C$ to itself. Both maps are injective and $C$ is finite, so $wC=C$ and $(1-w)C=C$. Hence the
+sum of any two elements of $C$ lies in $C$. So $C$ is an additive group that contains $1$ and with every element also its product with $w$.
+For $q=13$ this gives $C=\FF_{13}$. For $q=25$ we get $C=\FF_{25}$, because $w$ does not lie in $\FF_5$.
+\end{proof}
+
+\emph{25 points, no repeated blocks.} On the points of $\mathbb Z_5\times\mathbb Z_5$ consider the $50$ sets
+\[
+  \{(0,0),(1,0),(0,1),(4,4)\}+t\qquad\text{and}\qquad\{(0,0),(2,0),(0,2),(3,3)\}+t .
+\]
+The $24$ differences of two elements in the two sets for $t=0$ are the $24$ nonzero elements. So these are the blocks of a
+BIBD$(25,4,1)$, which we call $S$. Let $G_{25}$ be the design whose blocks are the $200$ sets of three points that lie in a
+common block of $S$. It is a BIBD$(25,3,2)$ without repeated blocks. If two points burn, then the block of $S$ through them burns, and
+nothing else. So $b_L(G_{25})\ge3$. An automorphism of $G_{25}$ maps the sets that are burned by two points to such sets, so it is an
+automorphism of $S$. By \cite[Table 2]{BHHJP} no BIBD$(25,4,1)$ has more than $504$ automorphisms; there are $18$ of them up to isomorphism
+\cite{Spence}. (For $S$ the number is $150$ according to our programs.) The design $H_{25}$ has at least $1200$ automorphisms and
+$b_L(H_{25})=2$.
+
+\emph{13 points, with repeated blocks.} Let $D$ be the Steiner triple system on the integers modulo $13$ with the blocks $\{0,1,4\}+i$
+and $\{0,2,7\}+i$. It has $39$ automorphisms: there are two Steiner triple systems with $13$ points up to isomorphism, with $6$ and $39$
+automorphisms \cite{HO}, and $x\mapsto x+1$ is an automorphism of $D$. If we take every block of $D$ twice, then we get a BIBD$(13,3,2)$
+with $b_L\ge3$ for which only $39$ permutations of the points are automorphisms. But $H_{13}$ has at least $156$, and $b_L(H_{13})=2$.
+
+In Table 2 of \cite{BHHJP} automorphisms are counted in another way if blocks are repeated: the exchange of two copies of a block counts as
+well. (For the projective plane with seven points and doubled blocks the number there is $21504=168\cdot2^7$.) There is also an example for
+this way of counting. Let $D'$ be the system that we get from $D$ if we replace the four blocks
+\[
+  \{0,1,4\},\ \{0,2,7\},\ \{1,7,9\},\ \{2,4,9\}\qquad\text{by}\qquad\{0,1,7\},\ \{0,2,4\},\ \{1,4,9\},\ \{2,7,9\}.
+\]
+They cover the same twelve pairs. The blocks of $D$ and of $D'$ together form a BIBD$(13,3,2)$ in which $22$ blocks occur twice, so it has
+at least $2^{22}$ automorphisms. Its lazy burning number is $2$: if $0$ and $1$ burn, then so do $4$ and $7$, then $2$ and $9$, and then
+$10$ because of the block $\{0,9,10\}$ of $D$. These are seven points, and a subsystem of $D$ that is not the whole system has at most six.
+Compare this with the design of the $52$ sets of three points on a common line of the projective plane $\mathrm{PG}(2,3)$, which has $13$
+points and $13$ lines with four points. As above, its lazy burning number is at least $3$, and its automorphisms are those of the plane. There
+are $5616$ of them.
+
+\section{Programs}\label{sec:programs}
+
+Two Python programs accompany this paper as ancillary files. They use exact arithmetic and need no other packages. The proofs do not need them.
+
+The program \file{verify.py} starts from the rules of the process. For all $p$ and all $n\le6$ it finds the largest lazy burning number by trying
+all hypergraphs that matter. It checks the hypergraphs in the proof of Theorem~\ref{thm:bound} for $n\le11$, Table~\ref{tab:values} and the
+examples for Theorem~\ref{thm:rounds}, builds the designs of Section 4 from their descriptions, and computes their lazy burning numbers and
+the orders of the automorphism groups that are used. It also shows that $H$ has exactly $465$ automorphisms and that $b_L(G)=4$.
+
+The program \file{second\_check.py} shares no code with the first one. It searches through the sets in which the fire has stopped. It tests
+Theorem~\ref{thm:bound} on all hypergraphs with at most four vertices, on $4000$ random ones with five to nine vertices, and on hypergraphs
+whose edges all have one common vertex, and it tests Lemma~\ref{lem:mu} for all $p$ with denominator at most $40$. It reads the blocks of
+the designs from the file \file{designs.json}, finds the orders of the groups from orbits of stabilizers, and checks the steps of the proof
+for $G$ one by one.
+
+\section{Open questions}
+
+1. How large can the burning number $b_p(H)$ be for a connected hypergraph $H$ with $n$ vertices and without non-flammable edges? It is
+larger than $b_{L,p}(H)$ \cite[Theorem 2.15]{BHHJP}, so Theorem~\ref{thm:bound} gives a lower bound for the largest value. If $p\le1/2$ and all
+edges have two vertices, then $H$ is a graph and $b_p(H)$ is its burning number. For graphs the Burning Number Conjecture of Bonato, Janssen and
+Roshanbin \cite{BJR} says that the largest value is $\ceil{\sqrt n}$.
+
+2. Does a BIBD with the largest automorphism group among all BIBDs with the same parameters also have the largest lazy burning number among
+them? For Steiner triple systems with $2^b-1$ points this is true. Their lazy burning number is at most $b$ \cite[Theorem 3.15]{BDJMP}. The
+projective system $\mathrm{PG}(b-1,2)$ has the lazy burning number $b$, and by Proposition~\ref{prop:true} every system with a smaller lazy
+burning number has fewer automorphisms.
+
+3. What is the smallest number of points of two BIBDs without repeated blocks that contradict Conjecture 5.1? By Section~\ref{sec:lambda} it is
+at most $25$.
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes full responsibility for
+the contents.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{BJR}
+A. Bonato, J. Janssen, and E. Roshanbin, How to burn a graph, \emph{Internet Math.} \textbf{12} (2016), 85-100.
+\href{https://arxiv.org/abs/1507.06524}{arXiv:1507.06524}.
+
+\bibitem{BDJMP}
+A. C. Burgess, P. H. Danziger, C. W. Jones, T. G. Marbach, and D. A. Pike, Burning Steiner triple systems, preprint, version 1, 26 August 2026.
+\href{https://arxiv.org/abs/2608.25627v1}{arXiv:2608.25627v1}.
+
+\bibitem{BHHJP}
+A. C. Burgess, J. A. Hawkin, A. J. M. Howse, C. W. Jones, and D. A. Pike, Proportional hypergraph burning, \emph{Canad. J. Math.}, published online
+on 24 March 2026. \href{https://doi.org/10.4153/S0008414X26102120}{doi:10.4153/S0008414X26102120}. Preprint with the same numbers of the
+conjectures: \href{https://arxiv.org/abs/2408.06283v1}{arXiv:2408.06283v1}.
+
+\bibitem{BJP}
+A. C. Burgess, C. W. Jones, and D. A. Pike, Extending graph burning to hypergraphs, \emph{Ars Math. Contemp.} \textbf{26} (2026), \#P3.07.
+\href{https://arxiv.org/abs/2403.01001}{arXiv:2403.01001}.
+
+\bibitem{Doyen}
+J. Doyen, Syst\`emes triples de Steiner non engendr\'es par tous leurs triangles, \emph{Math. Z.} \textbf{118} (1970), 197-206.
+\href{https://doi.org/10.1007/BF01113343}{doi:10.1007/BF01113343}.
+
+\bibitem{FZ}
+FlareZ123, Hypergraph-burning complements, exact spectra, and the degree-density boundary, notes in a public repository, 5 December 2026,
+\url{https://github.com/FlareZ123/sniper/blob/main/problems/hypergraph-burning-density-and-sources/im-results/complement-spectrum-and-density-critic.md}.
+
+\bibitem{HeA}
+Z. He, Equal lazy burning numbers can hide arbitrarily different burning times, preprint WRS-P011983, World Research State,
+21 December 2026. \url{https://worldresearchstate.com/research/papers/WRS-P011983/v/1/}.
+
+\bibitem{HeB}
+Z. He, More symmetry and fewer generators in triple designs of index three, preprint WRS-P011886, World Research State,
+21 December 2026. \url{https://worldresearchstate.com/research/papers/WRS-P011886/v/1/}.
+
+\bibitem{HO}
+D. Heinlein and P. R. J. \"Osterg\aa rd, Constructing random Steiner triple systems: an experimental study, in: \emph{New Advances in
+Designs, Codes and Cryptography}, Fields Inst. Commun., Springer, Cham, 2024, 155-176.
+\href{https://arxiv.org/abs/2208.12057}{arXiv:2208.12057}.
+
+\bibitem{Spence}
+E. Spence, The complete classification of Steiner systems $S(2,4,25)$, \emph{J. Combin. Des.} \textbf{4} (1996), 295-300.
+
+\bibitem{Teirlinck}
+L. Teirlinck, \emph{Combinatorial structures}, doctoral dissertation, Vrije Universiteit Brussel, 1976.
+
+\end{thebibliography}
+
+\end{document}
