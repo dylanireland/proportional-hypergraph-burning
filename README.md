@@ -8,6 +8,8 @@ conjectures. All four are false. The paper in this repository, [paper.tex](paper
 and says what is true instead. The other two were refuted first by Zixuan He, in December 2026 [4, 5]. For these the
 paper has smaller examples, which were found independently.
 
+The paper is on Hexagon: [hexagon:2612.10699](https://hexagonmath.org/2612.10699).
+
 ## The process
 
 Take some points and some groups of points. The groups may overlap. Mathematicians call this a hypergraph, and
