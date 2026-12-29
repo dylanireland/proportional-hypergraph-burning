@@ -62,7 +62,7 @@ and counts their symmetries.
 
 This program shares no code with the first one. It reads the designs from [designs.json](designs.json), where
 every group is written down, and finds all numbers again in other ways. It also checks the steps of the proof for
-the design with 256 symmetries. Both programs run on GitHub after every change.
+the design with 256 symmetries.
 
 The programs only cover small cases. That the formula holds for every p and every n rests on the proof, which
 does not use them.
