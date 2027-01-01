@@ -80,7 +80,8 @@ does not use them.
   the same groups of points. The first two conjectures are not in these preprints.
 - If all groups have the same size k and a group burns only when one last point is missing, the largest lazy burning
   number is in [public notes of 5 December 2026](https://github.com/FlareZ123/sniper/blob/main/problems/hypergraph-burning-density-and-sources/im-results/complement-spectrum-and-density-critic.md).
-  It has the same form as the formula here for p above 1/2.
+  It is also in a [preprint of Zixuan He](https://worldresearchstate.com/research/papers/WRS-P011875/v/1/) of
+  21 December 2026. It has the same form as the formula here for p above 1/2.
 - Burning of graphs, where all groups have two points, goes back to Bonato, Janssen and Roshanbin [3].
 
 How the work was made is stated in the Acknowledgments of the paper.
